@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>墨语 · 小说创作辅助</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">✦</span>
+        <span class="brand-name">墨语</span>
+      </div>
+
+      <div class="novel-badge" id="novel-badge" style="cursor: pointer;" title="点击切换或新建书籍">
+        <span class="novel-badge-label">当前小说</span>
+        <span class="novel-badge-title" id="novel-title-display">未设置</span>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-section-label">创作工具</div>
+        <button class="nav-item active" data-module="inspiration">
+          <span class="nav-icon">✨</span>
+          <span class="nav-label">灵感激发</span>
+        </button>
+        <button class="nav-item" data-module="outline">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">大纲梳理</span>
+        </button>
+        <button class="nav-item" data-module="character">
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">人设管控</span>
+        </button>
+        <button class="nav-item" data-module="logic">
+          <span class="nav-icon">🔍</span>
+          <span class="nav-label">逻辑校验</span>
+        </button>
+        <button class="nav-item" data-module="polish">
+          <span class="nav-icon">✏️</span>
+          <span class="nav-label">文笔润色</span>
+        </button>
+        <button class="nav-item" data-module="proofread">
+          <span class="nav-icon">✔️</span>
+          <span class="nav-label">文字校对</span>
+        </button>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">写作</div>
+        <button class="nav-item" data-module="novel">
+          <span class="nav-icon">📖</span>
+          <span class="nav-label">我的小说</span>
+        </button>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">管理</div>
+        <button class="nav-item" data-module="manuscript">
+          <span class="nav-icon">📝</span>
+          <span class="nav-label">稿件管理</span>
+        </button>
+        <button class="nav-item" data-module="settings">
+          <span class="nav-icon">📚</span>
+          <span class="nav-label">小说设定库</span>
+        </button>
+        <button class="nav-item" id="api-config-btn">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">API 配置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <button class="clear-chat-btn" id="export-data-btn" style="flex:1; background: var(--bg-card); color: var(--text-body); border: 1px solid var(--border)">导出数据</button>
+          <button class="clear-chat-btn" id="import-data-btn" style="flex:1; background: var(--bg-card); color: var(--text-body); border: 1px solid var(--border)">导入数据</button>
+          <input type="file" id="import-data-file" accept=".json" style="display: none;" />
+        </div>
+        <button class="clear-chat-btn" id="clear-chat-btn">清空当前对话</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area" id="main-area">
+      <!-- Chat View -->
+      <div class="view chat-view" id="chat-view">
+        <div class="module-header" id="module-header">
+          <div class="module-header-info">
+            <h1 class="module-title" id="module-title">灵感激发</h1>
+            <p class="module-desc" id="module-desc">卡文急救 · 剧情分支 · 名场面设计</p>
+          </div>
+          <div class="module-chips" id="module-chips"></div>
+        </div>
+
+        <div class="messages-container" id="messages-container">
+          <div class="messages" id="messages">
+            <div class="welcome-msg" id="welcome-msg">
+              <div class="welcome-icon">✦</div>
+              <div class="welcome-text">告诉我你遇到了什么创作难题，或者选择下方的快捷提示开始</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-area">
+          <div class="input-wrapper">
+            <textarea
+              id="user-input"
+              placeholder="描述你的创作问题，或粘贴需要处理的段落..."
+              rows="3"
+            ></textarea>
+            <div class="input-actions">
+              <span class="input-hint" id="input-hint">Enter 换行 · Ctrl+Enter 发送</span>
+              <button class="send-btn" id="send-btn">
+                <span class="send-icon">↑</span>
+                <span>发送</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings View -->
+      <div class="view settings-view hidden" id="settings-view">
+        <div class="settings-header">
+          <h1>📚 小说设定库</h1>
+          <p>设定库的内容会自动注入到每次 AI 对话中，让助手始终了解你的小说世界</p>
+        </div>
+        <div class="settings-body" id="settings-body">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="settings-actions">
+          <button class="btn-save" id="save-settings-btn">💾 保存所有设定</button>
+          <span class="save-hint" id="save-hint"></span>
+        </div>
+      </div>
+
+      <!-- Novel (Chapter Library) View -->
+      <div class="view novel-view hidden" id="novel-view">
+        <div class="novel-view-header">
+          <div>
+            <h1>📖 我的小说</h1>
+            <p id="novel-stats">管理你的章节，点击章节进入写作模式</p>
+          </div>
+          <button class="btn-new-chapter" id="new-chapter-btn">＋ 新建章节</button>
+        </div>
+        <div class="chapters-grid" id="chapters-grid">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Writing View -->
+      <div class="view writing-view hidden" id="writing-view">
+        <div class="writing-editor-panel">
+          <div class="writing-topbar">
+            <button class="back-to-novel-btn" id="back-to-novel-btn">← 章节列表</button>
+            <div class="writing-title-wrap">
+              <input type="text" id="writing-chapter-title" placeholder="章节标题…" />
+            </div>
+            <div class="writing-status">
+              <span id="writing-word-count">0 字</span>
+              <span class="save-indicator" id="save-indicator">已保存</span>
+            </div>
+          </div>
+          <textarea
+            id="writing-editor"
+            placeholder="开始写作…"
+            spellcheck="false"
+          ></textarea>
+          <div class="writing-send-bar">
+            <span class="send-bar-label">发送到 AI 分析：</span>
+            <button class="write-ai-btn" data-mode="selection">📋 发送选中内容</button>
+            <button class="write-ai-btn" data-mode="full">📄 发送全章</button>
+          </div>
+        </div>
+
+        <div class="ai-assist-panel" id="ai-assist-panel">
+          <div class="ai-assist-header">
+            <span class="ai-assist-title">✦ AI 辅助</span>
+            <button class="ai-panel-toggle" id="ai-panel-toggle" title="折叠">⟩</button>
+          </div>
+          <div class="ai-quick-actions">
+            <button class="ai-quick-btn" data-prompt-type="proofread">✔️ 校对全章</button>
+            <button class="ai-quick-btn" data-prompt-type="polish">✏️ 润色全章</button>
+            <button class="ai-quick-btn" data-prompt-type="logic">🔍 逻辑检查</button>
+            <button class="ai-quick-btn" data-prompt-type="character">👤 人设核查</button>
+          </div>
+          <div class="ai-assist-messages" id="ai-assist-messages">
+            <div class="ai-assist-welcome">
+              <div class="welcome-icon" style="font-size:20px">✦</div>
+              <div style="font-size:12px;color:var(--text-muted)">选择左侧内容后点击快捷按钮，或直接发送全章给 AI 分析</div>
+            </div>
+          </div>
+          <div class="ai-assist-input-wrap">
+            <textarea id="ai-assist-input" placeholder="追问 AI…" rows="2"></textarea>
+            <button class="ai-assist-send" id="ai-assist-send">↑</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manuscript View -->
+      <div class="view manuscript-view hidden" id="manuscript-view">
+        <div class="manuscript-header">
+          <div class="manuscript-header-top">
+            <div>
+              <h1>📝 稿件管理</h1>
+              <p>在此编写或导入你的小说段落，然后一键发送给 AI 功能模块处理</p>
+            </div>
+            <div class="manuscript-header-actions">
+              <label class="import-btn" for="file-import">
+                📂 导入文件
+                <input type="file" id="file-import" accept=".txt,.md" style="display:none" />
+              </label>
+              <button class="btn-clear-ms" id="clear-manuscript-btn">清空</button>
+            </div>
+          </div>
+          <div class="manuscript-meta">
+            <input type="text" id="ms-title" placeholder="章节名称（可选，如：第三章 · 离别）" />
+            <span class="word-count" id="word-count">0 字</span>
+          </div>
+        </div>
+
+        <div class="manuscript-editor-wrap">
+          <textarea
+            id="manuscript-editor"
+            placeholder="在此粘贴或输入你的小说原文段落…&#10;&#10;支持导入 .txt / .md 文件"
+            spellcheck="false"
+          ></textarea>
+        </div>
+
+        <div class="manuscript-send-area">
+          <div class="manuscript-send-label">将稿件发送至模块处理：</div>
+          <div class="manuscript-send-btns">
+            <button class="ms-send-btn" data-target="character">👤 人设校验</button>
+            <button class="ms-send-btn" data-target="logic">🔍 逻辑校验</button>
+            <button class="ms-send-btn" data-target="polish">✏️ 文笔润色</button>
+            <button class="ms-send-btn" data-target="proofread">✔️ 文字校对</button>
+            <button class="ms-send-btn" data-target="inspiration">✨ 灵感激发</button>
+            <button class="ms-send-btn" data-target="outline">📋 大纲梳理</button>
+          </div>
+          <div class="manuscript-send-hint">点击后会自动切换到对应功能模块，稿件内容将预填入输入框</div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- API Config Modal -->
+  <div class="modal-overlay hidden" id="api-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ API 配置</h2>
+        <button class="modal-close" id="api-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>API Base URL</label>
+          <input type="text" id="api-base-url" placeholder="https://api.openai.com/v1" />
+          <span class="field-hint">支持 OpenAI / Claude / DeepSeek / 本地 Ollama 等兼容接口</span>
+        </div>
+        <div class="form-group">
+          <label>API Key</label>
+          <input type="password" id="api-key" placeholder="sk-..." />
+        </div>
+        <div class="form-group">
+          <label>模型名称</label>
+          <input type="text" id="api-model" placeholder="gpt-4o" />
+          <div class="model-presets">
+            <span class="preset-label">快选：</span>
+            <button class="preset-btn" data-model="gpt-4o">GPT-4o</button>
+            <button class="preset-btn" data-model="claude-3-5-sonnet-20241022">Claude 3.5</button>
+            <button class="preset-btn" data-model="deepseek-chat">DeepSeek-V3</button>
+            <button class="preset-btn" data-model="deepseek-reasoner">DeepSeek-R1</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>最大 Token 数</label>
+          <input type="number" id="api-max-tokens" placeholder="4096" min="512" max="16384" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-test" id="test-api-btn">🔗 测试连接</button>
+        <button class="btn-save-api" id="save-api-btn">保存</button>
+      </div>
+      <div class="test-result" id="test-result"></div>
+    </div>
+  </div>
+
+  <!-- Books Modal -->
+  <div class="modal-overlay hidden" id="books-modal">
+    <div class="modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2>📚 我的书籍</h2>
+        <button class="modal-close" id="books-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="books-list" id="books-list">
+          <!-- rendered by js -->
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between; align-items: center;">
+        <p style="font-size:12px;color:var(--text-muted);margin:0;">切换书籍会自动刷新界面</p>
+        <button class="btn-save-api" id="new-book-btn">＋ 新建书籍</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
